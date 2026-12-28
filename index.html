@@ -2,10 +2,44 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#fff7ed;color:#352b24;font:16px/1.55 system-ui,sans-serif}header{background:#fff;border-bottom:1px solid #fed7aa;padding:18px 20px}main,.wrap{max-width:850px;margin:auto}main{padding:20px 14px 48px}h1,h2,h3,p{margin:0 0 12px}h1{font-size:1.55rem}h2{font-size:1.25rem}section,.card{background:white;border:1px solid #fed7aa;border-radius:16px;padding:18px;margin-bottom:16px}label{display:block;font-weight:650;margin:10px 0 5px}input,select,textarea,button{font:inherit}input,select,textarea{width:100%;border:1px solid #d6c6b9;border-radius:9px;padding:10px;background:white;color:inherit}button,.btn{border:0;border-radius:10px;padding:10px 15px;background:#b45309;color:white;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}button:disabled{opacity:.5;cursor:wait}.secondary{background:#ffedd5;color:#854d0e}.danger{background:#fee2e2;color:#991b1b}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:120px}.muted{color:#6b5b50;font-size:.9rem}.pill{display:inline-block;background:#ffedd5;color:#854d0e;padding:3px 10px;border-radius:20px;font-size:.85rem}.menu{max-width:100%;max-height:650px;display:block;margin:12px auto;border-radius:10px}.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1}.order{padding:12px 0;border-bottom:1px solid #eee}.order:last-child{border:0}.notice{background:#fff1db;padding:12px;border-radius:10px;margin-bottom:12px;white-space:pre-wrap}.error{background:#fee2e2;color:#991b1b}a{color:#92400e}input[readonly]{font-size:.85rem}.hidden{display:none!important}
 .site-footer{text-align:center;padding:18px 8px 68px;color:#6b5b50;font-size:.9rem}.view-counter{position:fixed;right:12px;bottom:12px;z-index:50;background:white;border:1px solid #fed7aa;border-radius:12px;padding:6px 9px;box-shadow:0 2px 8px #0002;display:flex;align-items:center;gap:6px;font-size:.8rem;color:#854d0e}.view-counter img{display:block;max-width:150px}
+
+.option-buttons{display:none}
+#zoomMenu{display:none;margin:8px auto 0}
+#menu:not(.hidden)+#zoomMenu{display:block}
+#menuDialog{border:0;border-radius:14px;padding:12px;width:min(94vw,900px);max-width:94vw;max-height:92dvh;background:white;color:#352b24}
+#menuDialog::backdrop{background:#21170fbb}
+#menuDialog .dialog-tools{display:flex;justify-content:flex-end;gap:8px;position:sticky;top:0;background:white;padding:6px 0;z-index:1}
+#menuDialog .image-area{overflow:auto;max-height:75dvh;text-align:center}
+#zoomImage{max-width:100%;height:auto}
+#menuDialog.enlarged #zoomImage{max-width:none;width:170%}
+@media(max-width:640px){
+ body{font-size:16px;overflow-x:hidden}
+ header{padding:12px 14px}
+ h1{font-size:1.3rem}h2{font-size:1.15rem}
+ main{padding:12px 10px 80px}
+ section,.card{padding:14px;border-radius:12px;margin-bottom:12px}
+ .row{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+ .row>*{min-width:0;flex:auto;width:100%}
+ input,select,textarea{font-size:16px;min-height:46px}
+ button,.btn{min-height:44px}
+ .tabs button{padding:9px 6px}
+ #orderForm .row{display:block}
+ #orderForm .row>div{margin:12px 0}
+ #orderForm .mobile-select{display:none}
+ .option-buttons{display:flex;flex-wrap:wrap;gap:7px}
+ .option-buttons button{background:#fff7ed;color:#854d0e;border:1px solid #e7c39c;padding:8px 12px;font-weight:600}
+ .option-buttons button[aria-pressed="true"]{background:#b45309;color:white;border-color:#b45309}
+ #orderForm>button[type="submit"]{position:fixed;bottom:0;left:0;right:0;width:100%;border-radius:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));margin:0;z-index:40;box-shadow:0 -2px 10px #0002}
+ body:has(#group:not(.hidden) #orderPanel:not(.hidden) #orderForm:not(.hidden)) .view-counter{bottom:calc(68px + env(safe-area-inset-bottom))}
+ .view-counter{right:8px;bottom:8px;padding:3px 6px;gap:4px;font-size:.7rem;z-index:30}
+ .view-counter img{max-width:105px}
+ .menu{max-height:240px;object-fit:contain;margin:6px auto}
+ .site-footer{padding:14px 4px 50px;font-size:.8rem}
+}
 </style>
 </head>
 <body>
@@ -28,7 +62,7 @@
 <section id="deletedPanel" class="hidden"><h2>本團已刪除</h2><p>此團的點餐連結已停用。</p><button id="restoreGroup" class="secondary hidden">復原本團</button></section>
 <div id="group" class="hidden">
 <section><h2 id="groupTitle"></h2><div id="shopInfo" class="muted"></div><span id="status" class="pill"></span>
-<img id="menu" class="menu hidden" alt="店家菜單">
+<img id="menu" class="menu hidden" alt="店家菜單"><button id="zoomMenu" type="button" class="secondary">放大菜單</button>
 </section>
 <section id="links" class="hidden"><h2>揪團連結</h2><p class="muted">點餐連結可分享給同事。管理連結請由主揪自行保管。</p>
 <label for="joinLink">點餐連結</label><div class="row"><input id="joinLink" readonly><button class="secondary" data-copy="joinLink">複製</button></div>
@@ -42,7 +76,7 @@
 <div><label for="sugar">甜度</label><select id="sugar"><option>正常糖</option><option>少糖</option><option>半糖</option><option selected>微糖</option><option>微微糖</option><option>無糖</option></select></div>
 <div><label for="ice">冰量</label><select id="ice"><option>正常冰</option><option>少冰</option><option selected>微冰</option><option>去冰</option><option>完全去冰</option><option>溫</option><option>熱</option></select></div></div>
 <label for="note">備註</label><input id="note" maxlength="200">
-<button style="margin-top:14px">送出訂單</button></form>
+<button type="submit" style="margin-top:14px">送出訂單</button></form>
 <p id="closedNotice" class="hidden">本團已結團，請查看訂單總表。</p></section>
 <section id="listPanel" class="hidden"><h2 id="listTitle">訂單總表</h2><div id="orderList"></div></section>
 <section id="adminPanel" class="hidden"><h2>主揪設定</h2>
@@ -58,8 +92,12 @@
 <button style="margin-top:12px">加入共用圖書館</button></form></details>
 </section>
 </div>
-<footer id="footer" class="site-footer">阿詹的行政小助手 · Janus Tech Service · Version 5.4</footer>
+<footer id="footer" class="site-footer">阿詹的行政小助手 · Janus Tech Service · Version 5.5</footer>
 </main>
+<dialog id="menuDialog" aria-label="放大菜單">
+<div class="dialog-tools"><button id="toggleZoom" type="button" class="secondary">放大／縮小</button><button id="closeZoom" type="button">關閉</button></div>
+<div class="image-area"><img id="zoomImage" alt="放大的店家菜單"></div>
+</dialog>
 <script>
 const $ = id => document.getElementById(id);
 let groupId='', token='', baseUrl='', current=null, shops=[], busy=false, imageShop='', settingsKey='';
@@ -189,6 +227,30 @@ action(async()=>{
  else await initHome();
 });
 setInterval(()=>{if(groupId&&!busy)refresh().catch(e=>msg('同步失敗，請稍後再試。',true));},20000);
+
+['size','sugar','ice'].forEach(id=>{
+ const select=document.getElementById(id);
+ if(!select)return;
+ select.classList.add('mobile-select');
+ const box=document.createElement('div');box.className='option-buttons';
+ box.setAttribute('role','group');box.setAttribute('aria-label',id==='size'?'杯型':id==='sugar'?'甜度':'冰量');
+ const sync=()=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.value===select.value)));
+ Array.from(select.options).forEach(option=>{
+  const b=document.createElement('button');b.type='button';b.textContent=option.textContent;b.dataset.value=option.value;
+  b.onclick=()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));sync();};box.append(b);
+ });
+ select.after(box);select.addEventListener('change',sync);sync();
+});
+const menuDialog=document.getElementById('menuDialog');
+document.getElementById('zoomMenu').onclick=()=>{
+ const img=document.getElementById('menu');if(!img.src)return;
+ document.getElementById('zoomImage').src=img.src;menuDialog.classList.remove('enlarged');
+ if(typeof menuDialog.showModal==='function')menuDialog.showModal();else window.open(img.src,'_blank','noopener');
+};
+document.getElementById('toggleZoom').onclick=()=>menuDialog.classList.toggle('enlarged');
+document.getElementById('closeZoom').onclick=()=>menuDialog.close();
+menuDialog.addEventListener('click',e=>{if(e.target===menuDialog)menuDialog.close();});
+
 </script>
 <aside class="view-counter" aria-label="網頁累計瀏覽次數"><span>瀏覽次數</span><img src="https://hits.sh/beavertechsystem-star.github.io/jk-happy-drink.svg?label=Views" alt="計數暫時無法載入" referrerpolicy="no-referrer"></aside>
 </body></html>
