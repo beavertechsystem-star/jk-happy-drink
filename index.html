@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#fff7ed;color:#352b24;font:16px/1.55 system-ui,sans-serif}header{background:#fff;border-bottom:1px solid #fed7aa;padding:18px 20px}main,.wrap{max-width:850px;margin:auto}main{padding:20px 14px 48px}h1,h2,h3,p{margin:0 0 12px}h1{font-size:1.55rem}h2{font-size:1.25rem}section,.card{background:white;border:1px solid #fed7aa;border-radius:16px;padding:18px;margin-bottom:16px}label{display:block;font-weight:650;margin:10px 0 5px}input,select,textarea,button{font:inherit}input,select,textarea{width:100%;border:1px solid #d6c6b9;border-radius:9px;padding:10px;background:white;color:inherit}button,.btn{border:0;border-radius:10px;padding:10px 15px;background:#b45309;color:white;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}button:disabled{opacity:.5;cursor:wait}.secondary{background:#ffedd5;color:#854d0e}.danger{background:#fee2e2;color:#991b1b}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:120px}.muted{color:#6b5b50;font-size:.9rem}.pill{display:inline-block;background:#ffedd5;color:#854d0e;padding:3px 10px;border-radius:20px;font-size:.85rem}.menu{max-width:100%;max-height:650px;display:block;margin:12px auto;border-radius:10px}.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1}.order{padding:12px 0;border-bottom:1px solid #eee}.order:last-child{border:0}.notice{background:#fff1db;padding:12px;border-radius:10px;margin-bottom:12px;white-space:pre-wrap}.error{background:#fee2e2;color:#991b1b}a{color:#92400e}input[readonly]{font-size:.85rem}.hidden{display:none!important}
+.site-footer{text-align:center;padding:18px 8px 68px;color:#6b5b50;font-size:.9rem}.view-counter{position:fixed;right:12px;bottom:12px;z-index:50;background:white;border:1px solid #fed7aa;border-radius:12px;padding:6px 9px;box-shadow:0 2px 8px #0002;display:flex;align-items:center;gap:6px;font-size:.8rem;color:#854d0e}.view-counter img{display:block;max-width:150px}
 </style>
 </head>
 <body>
@@ -57,7 +58,7 @@
 <button style="margin-top:12px">加入共用圖書館</button></form></details>
 </section>
 </div>
-<p id="footer" class="muted">多人揪團版 v5.3</p>
+<footer id="footer" class="site-footer">阿詹的行政小助手 · Janus Tech Service · Version 5.4</footer>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -189,4 +190,5 @@ action(async()=>{
 });
 setInterval(()=>{if(groupId&&!busy)refresh().catch(e=>msg('同步失敗，請稍後再試。',true));},20000);
 </script>
+<aside class="view-counter" aria-label="網頁累計瀏覽次數"><span>瀏覽次數</span><img src="https://hits.sh/beavertechsystem-star.github.io/jk-happy-drink.svg?label=Views" alt="計數暫時無法載入" referrerpolicy="no-referrer"></aside>
 </body></html>
