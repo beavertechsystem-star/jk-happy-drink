@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff7ed;color:#352b24;font:16px/1.55 system-ui,sans-serif}header{background:#fff;border-bottom:1px solid #fed7aa;padding:18px 20px}main,.wrap{max-width:850px;margin:auto}main{padding:20px 14px 48px}h1,h2,h3,p{margin:0 0 12px}h1{font-size:1.55rem}h2{font-size:1.25rem}section,.card{background:white;border:1px solid #fed7aa;border-radius:16px;padding:18px;margin-bottom:16px}label{display:block;font-weight:650;margin:10px 0 5px}input,select,textarea,button{font:inherit}input,select,textarea{width:100%;border:1px solid #d6c6b9;border-radius:9px;padding:10px;background:white;color:inherit}button,.btn{border:0;border-radius:10px;padding:10px 15px;background:#b45309;color:white;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}button:disabled{opacity:.5;cursor:wait}.secondary{background:#ffedd5;color:#854d0e}.danger{background:#fee2e2;color:#991b1b}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:120px}.muted{color:#6b5b50;font-size:.9rem}.pill{display:inline-block;background:#ffedd5;color:#854d0e;padding:3px 10px;border-radius:20px;font-size:.85rem}.menu{max-width:100%;max-height:650px;display:block;margin:12px auto;border-radius:10px}.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1}.order{padding:12px 0;border-bottom:1px solid #eee}.order:last-child{border:0}.notice{background:#fff1db;padding:12px;border-radius:10px;margin-bottom:12px;white-space:pre-wrap}.error{background:#fee2e2;color:#991b1b}a{color:#92400e}input[readonly]{font-size:.85rem}.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>☕ 飲料揪團點餐</h1><div id="subtitle" class="muted">載入中…</div></div></header>
+<main>
+<div id="message" role="status" class="notice hidden"></div>
+<div id="home" class="hidden">
+<section><h2>建立新團</h2><p class="muted">每團使用獨立連結，店家與菜單由大家共用。</p>
+<form id="createForm">
+<label for="groupName">揪團名稱</label><input id="groupName" required maxlength="60" placeholder="例如：教務處下午茶">
+<label for="shopSelect">選擇共用店家</label><select id="shopSelect" required></select>
+<button style="margin-top:14px">建立揪團</button>
+</form></section>
+</div>
+<div id="group" class="hidden">
+<section><h2 id="groupTitle"></h2><div id="shopInfo" class="muted"></div><span id="status" class="pill"></span>
+<img id="menu" class="menu hidden" alt="店家菜單">
+</section>
+<section id="links" class="hidden"><h2>揪團連結</h2><p class="muted">點餐連結可分享給同事。管理連結請由主揪自行保管。</p>
+<label for="joinLink">點餐連結</label><div class="row"><input id="joinLink" readonly><button class="secondary" data-copy="joinLink">複製</button></div>
+<label for="adminLink">管理連結</label><div class="row"><input id="adminLink" readonly><button class="secondary" data-copy="adminLink">複製</button></div></section>
+<div class="tabs"><button id="orderTab">我要點餐</button><button id="listTab" class="secondary">訂單總表</button></div>
+<section id="orderPanel"><h2>填寫訂單</h2>
+<form id="orderForm">
+<label for="person">姓名</label><input id="person" required maxlength="40" autocomplete="name">
+<label for="drink">飲料名稱</label><input id="drink" required maxlength="80">
+<div class="row"><div><label for="size">杯型</label><select id="size"><option>中杯 (M)</option><option selected>大杯 (L)</option><option>瓶裝</option></select></div>
+<div><label for="sugar">甜度</label><select id="sugar"><option>正常糖</option><option>少糖</option><option>半糖</option><option selected>微糖</option><option>微微糖</option><option>無糖</option></select></div>
+<div><label for="ice">冰量</label><select id="ice"><option>正常冰</option><option>少冰</option><option selected>微冰</option><option>去冰</option><option>完全去冰</option><option>溫</option><option>熱</option></select></div></div>
+<label for="note">備註</label><input id="note" maxlength="200">
+<button style="margin-top:14px">送出訂單</button></form>
+<p id="closedNotice" class="hidden">本團已結團，請查看訂單總表。</p></section>
+<section id="listPanel" class="hidden"><h2 id="listTitle">訂單總表</h2><div id="orderList"></div></section>
+<section id="adminPanel" class="hidden"><h2>主揪設定</h2>
+<form id="settingsForm"><label for="editName">揪團名稱</label><input id="editName" required maxlength="60">
+<label for="editShop">本團店家</label><select id="editShop"></select>
+<button style="margin-top:12px">儲存設定</button></form>
+<div class="row" style="margin-top:14px"><button id="closeGroup" class="secondary">結團</button></div>
+<details style="margin-top:16px"><summary>新增共用店家與菜單</summary>
+<form id="shopForm"><label for="newShop">店名</label><input id="newShop" required maxlength="60">
+<label for="newBranch">分店</label><input id="newBranch" maxlength="60">
+<label for="newPhone">電話</label><input id="newPhone" maxlength="30">
+<label for="newImage">菜單圖片（JPG 或 PNG，最多 4 MB）</label><input type="file" id="newImage" accept="image/jpeg,image/png" required>
+<button style="margin-top:12px">加入共用圖書館</button></form></details>
+</section>
+</div>
+<p id="footer" class="muted">多人揪團版 v5.0</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let groupId='', token='', baseUrl='', current=null, shops=[], busy=false, imageShop='', settingsKey='';
+const API = 'https://script.google.com/macros/s/AKfycbxNIJP4pBrGfOdrfxmZ7-BNs4r7G-M598LRqTvuN9eLKAMnFMkW4Rhr0hCyHrI0pqTH/exec';
+async function rpc(name,...args) {
+  let response;
+  try {
+    response=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({action:name,args}),redirect:'follow',credentials:'omit'});
+    const result=await response.json();
+    if(!result.ok)throw new Error(result.error||'後端操作失敗。');
+    return result.data;
+  } catch(error) {
+    if(error instanceof SyntaxError || error instanceof TypeError || (response&&!response.ok))
+      throw new Error('無法連線至點餐後端，請稍後重試。');
+    throw error;
+  }
+}
+function msg(text,error=false){const el=$('message');el.textContent=text;el.className='notice'+(error?' error':'');}
+function hideMsg(){$('message').className='notice hidden';}
+function show(id,yes){$(id).classList.toggle('hidden',!yes);}
+async function action(fn){if(busy)return;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);
+  try{hideMsg();await fn();}catch(e){msg(e.message,true);}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);}}
+function fillShops(id, selected){const el=$(id);el.replaceChildren();
+  shops.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.name+(s.branch?' · '+s.branch:'');el.append(o);});
+  if(selected)el.value=selected;
+}
+function switchTab(list){show('orderPanel',!list);show('listPanel',list);
+  $('orderTab').className=list?'secondary':'';$('listTab').className=list?'':'secondary';}
+$('orderTab').onclick=()=>switchTab(false);$('listTab').onclick=()=>switchTab(true);
+function links(){const url=baseUrl+'?group='+encodeURIComponent(groupId);
+  $('joinLink').value=url;$('adminLink').value=url+'#admin='+encodeURIComponent(token);}
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
+ const el=$(b.dataset.copy);el.select();
+ try{await navigator.clipboard.writeText(el.value);msg('連結已複製。');}
+ catch(e){msg('已選取連結，請使用複製快捷鍵。');}
+});
+function render(data){
+ current=data;const g=data.group,s=data.shop;
+ $('subtitle').textContent=g.name;$('groupTitle').textContent=g.name;
+ $('shopInfo').textContent=s?[s.name,s.branch,s.phone].filter(Boolean).join(' · '):'尚未設定店家';
+ $('status').textContent=g.closed?'已結團':'開放點餐';
+ show('orderForm',!g.closed);show('closedNotice',g.closed);
+ show('adminPanel',data.canAdmin);show('links',data.canAdmin);
+ if(data.canAdmin){shops=data.shops;links();const key=JSON.stringify([g.name,g.shopId,shops.map(s=>s.id)]);if(key!==settingsKey){settingsKey=key;$('editName').value=g.name;fillShops('editShop',g.shopId);}$('closeGroup').textContent=g.closed?'重新開團':'結團';}
+ const list=$('orderList');list.replaceChildren();$('listTitle').textContent='訂單總表（'+data.orders.length+'）';
+ if(!data.orders.length){const p=document.createElement('p');p.className='muted';p.textContent='目前沒有訂單。';list.append(p);}
+ data.orders.forEach(o=>{
+  const div=document.createElement('div');div.className='order';
+  const title=document.createElement('strong');title.textContent=o.name+' · '+o.drink;
+  const info=document.createElement('div');info.className='muted';info.textContent=[o.size,o.sugar,o.ice,o.note].filter(Boolean).join(' / ');
+  div.append(title,info);
+  if(data.canAdmin){const b=document.createElement('button');b.className='danger';b.textContent='刪除此單';b.onclick=()=>{
+   if(confirm('確定刪除此筆訂單？'))action(async()=>{await rpc('deleteOrder',groupId,token,o.id);await refresh();msg('已刪除訂單。');});
+  };div.append(b);}list.append(div);
+ });
+ if(s && imageShop!==s.id){imageShop=s.id;show('menu',false);
+  const id=s.id;
+  rpc('menuImage',id).then(src=>{if(imageShop===id && /^(https:\/\/|data:image\/)/.test(src)){
+    $('menu').src=src;show('menu',true);
+  }}).catch(()=>{if(imageShop===id)show('menu',false);});
+ }
+ if(!s){imageShop='';show('menu',false);}
+}
+let refreshing=false;
+async function refresh(){if(!groupId||refreshing)return;refreshing=true;
+ try{const id=groupId;const data=await rpc('getGroup',id,token);if(id===groupId)render(data);}
+ finally{refreshing=false;}}
+async function initHome(){shops=await rpc('listShops');fillShops('shopSelect');show('home',true);
+ $('subtitle').textContent='建立揪團或使用主揪提供的連結';}
+$('createForm').onsubmit=e=>{e.preventDefault();action(async()=>{
+ const result=await rpc('createGroup',{name:$('groupName').value,shopId:$('shopSelect').value});
+ groupId=result.id;token=result.token;show('home',false);show('group',true);
+ await refresh();msg('揪團已建立，請複製點餐連結分享，並保存管理連結。');
+});};
+$('orderForm').onsubmit=e=>{e.preventDefault();action(async()=>{
+ await rpc('addOrder',groupId,{name:$('person').value,drink:$('drink').value,size:$('size').value,
+ sugar:$('sugar').value,ice:$('ice').value,note:$('note').value});
+ $('drink').value='';$('note').value='';await refresh();msg('訂單已送出。');
+});};
+$('settingsForm').onsubmit=e=>{e.preventDefault();action(async()=>{
+ await rpc('updateGroup',groupId,token,{name:$('editName').value,shopId:$('editShop').value});
+ await refresh();msg('設定已儲存。');
+});};
+$('closeGroup').onclick=()=>{const closed=!current.group.closed;
+ if(confirm(closed?'確定結團？結團後將停止收單。':'確定重新開團？'))action(async()=>{
+ await rpc('updateGroup',groupId,token,{closed});await refresh();msg(closed?'已結團。':'已重新開團。');
+ });};
+function readImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('圖片讀取失敗。'));reader.readAsDataURL(file);});}
+$('shopForm').onsubmit=e=>{e.preventDefault();action(async()=>{
+ const file=$('newImage').files[0];if(!file||!['image/jpeg','image/png'].includes(file.type)||file.size>4*1024*1024)throw new Error('請選擇 4 MB 以下的 JPG 或 PNG。');
+ const image=await readImage(file);
+ const shop=await rpc('addSharedShop',groupId,token,{name:$('newShop').value,branch:$('newBranch').value,phone:$('newPhone').value,image});
+ $('shopForm').reset();await refresh();$('editShop').value=shop.id;msg('已加入共用圖書館。選擇儲存設定即可套用至本團。');
+});};
+action(async()=>{
+ baseUrl=location.origin+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'');
+ groupId=new URLSearchParams(location.search).get('group')||'';
+ token=new URLSearchParams(location.hash.slice(1)).get('admin')||'';
+ if(groupId){show('group',true);await refresh();if(token&&!current.canAdmin)msg('管理連結無效，已以點餐模式開啟。',true);}
+ else await initHome();
+});
+setInterval(()=>{if(groupId&&!busy)refresh().catch(e=>msg('同步失敗，請稍後再試。',true));},20000);
+</script>
+</body></html>
