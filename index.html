@@ -19,6 +19,7 @@
 <button style="margin-top:14px">建立揪團</button>
 </form></section>
 </div>
+<section id="deletedPanel" class="hidden"><h2>本團已刪除</h2><p>此團的點餐連結已停用。</p><button id="restoreGroup" class="secondary hidden">復原本團</button></section>
 <div id="group" class="hidden">
 <section><h2 id="groupTitle"></h2><div id="shopInfo" class="muted"></div><span id="status" class="pill"></span>
 <img id="menu" class="menu hidden" alt="店家菜單">
@@ -42,7 +43,7 @@
 <form id="settingsForm"><label for="editName">揪團名稱</label><input id="editName" required maxlength="60">
 <label for="editShop">本團店家</label><select id="editShop"></select>
 <button style="margin-top:12px">儲存設定</button></form>
-<div class="row" style="margin-top:14px"><button id="closeGroup" class="secondary">結團</button></div>
+<div class="row" style="margin-top:14px"><button id="closeGroup" class="secondary">結團</button><button id="deleteGroup" class="danger">刪除本團</button></div>
 <details style="margin-top:16px"><summary>新增共用店家與菜單</summary>
 <form id="shopForm"><label for="newShop">店名</label><input id="newShop" required maxlength="60">
 <label for="newBranch">分店</label><input id="newBranch" maxlength="60">
@@ -51,7 +52,7 @@
 <button style="margin-top:12px">加入共用圖書館</button></form></details>
 </section>
 </div>
-<p id="footer" class="muted">多人揪團版 v5.0</p>
+<p id="footer" class="muted">多人揪團版 v5.1</p>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -91,6 +92,8 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
  catch(e){msg('已選取連結，請使用複製快捷鍵。');}
 });
 function render(data){
+ if(data.deleted){current=data;show('group',false);show('deletedPanel',true);show('restoreGroup',data.canAdmin);$('subtitle').textContent='本團已刪除';return;}
+ show('group',true);show('deletedPanel',false);
  current=data;const g=data.group,s=data.shop;
  $('subtitle').textContent=g.name;$('groupTitle').textContent=g.name;
  $('shopInfo').textContent=s?[s.name,s.branch,s.phone].filter(Boolean).join(' · '):'尚未設定店家';
@@ -141,6 +144,16 @@ $('closeGroup').onclick=()=>{const closed=!current.group.closed;
  if(confirm(closed?'確定結團？結團後將停止收單。':'確定重新開團？'))action(async()=>{
  await rpc('updateGroup',groupId,token,{closed});await refresh();msg(closed?'已結團。':'已重新開團。');
  });};
+$('deleteGroup').onclick=()=>{
+ if(confirm('確定刪除「'+current.group.name+'」？點餐連結將停用，管理連結仍可復原。'))action(async()=>{
+  await rpc('deleteGroup',groupId,token);await refresh();msg('本團已刪除。');
+ });
+};
+$('restoreGroup').onclick=()=>{
+ if(confirm('確定復原本團？復原後維持結團狀態。'))action(async()=>{
+  await rpc('restoreGroup',groupId,token);await refresh();msg('本團已復原。');
+ });
+};
 function readImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('圖片讀取失敗。'));reader.readAsDataURL(file);});}
 $('shopForm').onsubmit=e=>{e.preventDefault();action(async()=>{
  const file=$('newImage').files[0];if(!file||!['image/jpeg','image/png'].includes(file.type)||file.size>4*1024*1024)throw new Error('請選擇 4 MB 以下的 JPG 或 PNG。');
