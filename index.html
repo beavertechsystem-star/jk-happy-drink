@@ -16,6 +16,7 @@
 <form id="createForm">
 <label for="groupName">揪團名稱</label><input id="groupName" required maxlength="60" placeholder="例如：教務處下午茶">
 <label for="shopSelect">選擇共用店家</label><select id="shopSelect" required></select>
+<button id="showNewShop" type="button" class="secondary" style="margin-top:10px">＋ 新增飲料店</button>
 <fieldset id="newShopFields" class="hidden" disabled style="border:0;padding:0;margin:0"><label for="homeShopName">飲料店名稱</label><input id="homeShopName" required maxlength="60">
 <label for="homeBranch">分店</label><input id="homeBranch" maxlength="60"><label for="homePhone">電話</label><input id="homePhone" maxlength="30">
 <label for="homeImage">菜單圖片（JPG 或 PNG，最多 4 MB）</label><input id="homeImage" type="file" accept="image/jpeg,image/png" required>
@@ -56,7 +57,7 @@
 <button style="margin-top:12px">加入共用圖書館</button></form></details>
 </section>
 </div>
-<p id="footer" class="muted">多人揪團版 v5.2</p>
+<p id="footer" class="muted">多人揪團版 v5.3</p>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -83,12 +84,13 @@ async function action(fn){if(busy)return;busy=true;document.querySelectorAll('bu
   try{hideMsg();await fn();}catch(e){msg(e.message,true);}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);}}
 function fillShops(id, selected){const el=$(id);el.replaceChildren();
   shops.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.name+(s.branch?' · '+s.branch:'');el.append(o);});
-  if(id==='shopSelect'){const o=document.createElement('option');o.value='__new__';o.textContent='＋ 新增飲料店';el.append(o);if(!shops.length)el.value='__new__';}
+  if(id==='shopSelect'){const o=document.createElement('option');o.value='__new__';o.textContent='＋ 新增飲料店';el.append(o);if(!shops.length){const p=document.createElement('option');p.value='';p.textContent='請選擇店家';p.disabled=true;el.prepend(p);el.value='';}}
   if(selected)el.value=selected;
   if(id==='shopSelect')toggleNewShop();
 }
 function toggleNewShop(){const active=$('shopSelect').value==='__new__';$('newShopFields').disabled=!active;show('newShopFields',active);}
 $('shopSelect').onchange=toggleNewShop;
+$('showNewShop').onclick=()=>{if(!$('shopSelect').querySelector('option[value="__new__"]')){const o=document.createElement('option');o.value='__new__';o.textContent='＋ 新增飲料店';$('shopSelect').append(o);}$('shopSelect').value='__new__';toggleNewShop();$('homeShopName').focus();};
 function switchTab(list){show('orderPanel',!list);show('listPanel',list);
   $('orderTab').className=list?'secondary':'';$('listTab').className=list?'':'secondary';}
 $('orderTab').onclick=()=>switchTab(false);$('listTab').onclick=()=>switchTab(true);
@@ -132,8 +134,11 @@ let refreshing=false;
 async function refresh(){if(!groupId||refreshing)return;refreshing=true;
  try{const id=groupId;const data=await rpc('getGroup',id,token);if(id===groupId)render(data);}
  finally{refreshing=false;}}
-async function initHome(){shops=await rpc('listShops');fillShops('shopSelect');show('home',true);
- $('subtitle').textContent='建立揪團或使用主揪提供的連結';}
+async function initHome(){show('home',true);fillShops('shopSelect');
+ $('subtitle').textContent='建立揪團或使用主揪提供的連結';
+ try{shops=await rpc('listShops');const selected=$('shopSelect').value;fillShops('shopSelect',selected==='__new__'?'__new__':selected);}
+ catch(error){msg('店家資料暫時無法連線。你仍可填寫新增店家，連線恢復後再建立揪團。',true);}
+}
 $('createForm').onsubmit=e=>{e.preventDefault();action(async()=>{
  const input={name:$('groupName').value,shopId:$('shopSelect').value};
  if(input.shopId==='__new__'){
